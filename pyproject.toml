@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kiemma"
+version = "0.1.0"
+description = "Shared pytest plugin for Callosemic repositories."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: Pytest",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "pytest>=7.0",
+    "pytest-timeout>=2.0",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.entry-points.pytest11]
+kiemma = "kiemma.plugin"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["kiemma", "kiemma.*"]
