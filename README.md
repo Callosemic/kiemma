@@ -47,7 +47,7 @@ To run kiemma's own tests, install it in editable mode and run pytest from the r
 
 ```bash
 pip install -e .
-python -m pytest tests -q
+python tests/run_unit_tests.py
 ```
 
 ## Documentation

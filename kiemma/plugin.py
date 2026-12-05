@@ -1,4 +1,5 @@
 """kiemma pytest11 plugin: reads [tool.kiemma] env, paths, and timeout settings."""
+import math
 import os
 import signal
 import sys
@@ -43,12 +44,17 @@ def pytest_configure(config):
     paths = cfg.get("paths")
     if isinstance(paths, list):
         for raw_p in reversed(paths):
-            resolved = (rootpath / str(raw_p)).resolve().as_posix()
+            resolved = str((rootpath / str(raw_p)).resolve())
             if resolved not in sys.path:
                 sys.path.insert(0, resolved)
 
     timeout_val = cfg.get("timeout", 15)
-    if timeout_val is not None and getattr(config.option, "timeout", None) is None:
-        config.option.timeout = float(timeout_val)
+    if timeout_val is not None:
+        if isinstance(timeout_val, bool) or not isinstance(timeout_val, (int, float)) or not math.isfinite(timeout_val) or timeout_val <= 0:
+            raise pytest.UsageError(
+                f"kiemma: [tool.kiemma].timeout in {rootpath / 'pyproject.toml'} must be a positive finite number, got {timeout_val!r}."
+            )
+        if getattr(config.option, "timeout", None) is None:
+            config.option.timeout = float(timeout_val)
     if getattr(config.option, "timeout_method", None) is None:
         config.option.timeout_method = "signal" if hasattr(signal, "SIGALRM") else "thread"

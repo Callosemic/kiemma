@@ -2,6 +2,8 @@
 import ast
 from pathlib import Path
 
+import pytest
+
 pytest_plugins = ["pytester"]
 
 
@@ -98,6 +100,66 @@ def test_kiemma_malformed_pyproject_raises_usage_error(pytester):
     assert result.ret != 0
     combined = result.stdout.str() + result.stderr.str()
     assert "pyproject.toml" in combined
+
+
+def test_kiemma_non_numeric_timeout_raises_usage_error(pytester):
+    """Carry-over Item 9: non-numeric timeout raises pytest.UsageError naming the key and file."""
+    pytester.makefile(".toml", pyproject='[tool.kiemma]\ntimeout = "fast"\n')
+    pytester.makepyfile(test_dummy="def test_ok():\n    assert True\n")
+    result = pytester.runpytest_subprocess("-q")
+    assert result.ret == 4
+    combined = result.stdout.str() + result.stderr.str()
+    assert "timeout" in combined and "pyproject.toml" in combined
+
+
+def test_kiemma_boolean_timeout_raises_usage_error(pytester):
+    """Carry-over Item 10: boolean timeout (True) is refused with pytest.UsageError."""
+    pytester.makefile(".toml", pyproject="[tool.kiemma]\ntimeout = true\n")
+    pytester.makepyfile(test_dummy="def test_ok():\n    assert True\n")
+    result = pytester.runpytest_subprocess("-q")
+    assert result.ret == 4
+    combined = result.stdout.str() + result.stderr.str()
+    assert "timeout" in combined
+
+
+def test_kiemma_shell_env_wins_over_pyproject_env(pytester, monkeypatch):
+    """Guard (Item 10): an env var already set in the shell keeps its value over [tool.kiemma.env]."""
+    monkeypatch.setenv("KIEMMA_TEST_SENTINEL", "from_shell")
+    pytester.makefile(".toml", pyproject='[tool.kiemma.env]\nKIEMMA_TEST_SENTINEL = "from_kiemma"\n')
+    pytester.makepyfile(test_env='import os\ndef test_shell_wins():\n    assert os.environ.get("KIEMMA_TEST_SENTINEL") == "from_shell"\n')
+    result = pytester.runpytest_subprocess("-q")
+    result.assert_outcomes(passed=1)
+
+
+def test_kiemma_cli_timeout_wins_over_pyproject_timeout(pytester):
+    """Guard (Item 10): --timeout on the command line beats [tool.kiemma].timeout."""
+    pytester.makefile(".toml", pyproject="[tool.kiemma]\ntimeout = 1\n")
+    pytester.makepyfile(test_t="import time\ndef test_ok():\n    time.sleep(1.5)\n")
+    result = pytester.runpytest_subprocess("-q", "--timeout=5")
+    result.assert_outcomes(passed=1)
+
+
+def test_kiemma_empty_section_applies_default_15s_timeout(pytester):
+    """Guard (Item 10): an empty [tool.kiemma] table applies the 15-second default timeout."""
+    pytester.makefile(".toml", pyproject="[tool.kiemma]\n")
+    pytester.makepyfile(test_t="def test_default_timeout(pytestconfig):\n    assert pytestconfig.option.timeout == 15.0\n")
+    result = pytester.runpytest_subprocess("-q")
+    result.assert_outcomes(passed=1)
+
+
+@pytest.mark.parametrize("raw_val", ["0", "-5", "nan", "inf"])
+def test_kiemma_non_positive_or_non_finite_timeout_raises_usage_error(pytester, raw_val):
+    """Issue #25: 0, negative, NaN, and Inf timeouts raise pytest.UsageError even when --timeout is passed."""
+    pytester.makefile(".toml", pyproject=f"[tool.kiemma]\ntimeout = {raw_val}\n")
+    pytester.makepyfile(test_dummy="def test_ok():\n    assert True\n")
+    result = pytester.runpytest_subprocess("-q", "--timeout=5")
+    assert result.ret == 4, f"Expected UsageError (4) for timeout={raw_val}, got {result.ret}"
+
+
+def test_kiemma_paths_uses_os_native_string():
+    """Carry-over Item 11: plugin.py uses str(resolved) rather than .as_posix() for sys.path entries."""
+    plugin_src = (Path(__file__).resolve().parent.parent / "kiemma" / "plugin.py").read_text(encoding="utf-8")
+    assert ".as_posix()" not in plugin_src, "sys.path entries must use OS-native str(), not .as_posix()"
 
 
 def test_kiemma_never_imports_insetu_or_akasa():
