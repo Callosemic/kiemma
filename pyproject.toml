@@ -7,6 +7,7 @@ name = "kiemma"
 version = "0.1.0"
 description = "Shared pytest plugin for Callosemic repositories."
 readme = "README.md"
+authors = [{ name = "kiemma Contributors", email = "hello@insetu.dev" }]
 license = "Apache-2.0"
 requires-python = ">=3.10"
 classifiers = [
@@ -25,9 +26,32 @@ dependencies = [
     "tomli>=2.0; python_version < '3.11'",
 ]
 
+[project.urls]
+Homepage = "https://github.com/Callosemic/kiemma"
+Repository = "https://github.com/Callosemic/kiemma.git"
+"Bug Tracker" = "https://github.com/Callosemic/kiemma/issues"
+
 [project.entry-points.pytest11]
 kiemma = "kiemma.plugin"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["kiemma", "kiemma.*"]
+
+[tool.semantic_release]
+version_toml = [
+    "pyproject.toml:project.version"
+]
+assets = [
+    "CODE_INDEX.md"
+]
+commit_parser = "conventional"
+vcs_release = false
+prerelease_token = "rc"
+allow_zero_version = true
+major_on_zero = false
+[tool.semantic_release.changelog]
+exclude_commit_patterns = [
+    '''(?i)chore(?:\([^)]*?\))?: .+$''',
+    '''(?i)ci(?:\([^)]*?\))?: .+$'''
+]
