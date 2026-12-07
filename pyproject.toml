@@ -39,7 +39,7 @@ where = ["."]
 include = ["kiemma", "kiemma.*"]
 
 [tool.semantic_release]
-build_command = ""
+build_command = "python -m build"
 version_toml = [
     "pyproject.toml:project.version"
 ]
@@ -47,7 +47,7 @@ assets = [
     "CODE_INDEX.md"
 ]
 commit_parser = "conventional"
-vcs_release = true
+vcs_release = false
 prerelease_token = "rc"
 allow_zero_version = true
 major_on_zero = false
