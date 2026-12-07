@@ -4,7 +4,10 @@ This index serves as the architectural map. It outlines the core directories and
 
 ```text
 kiemma/
+├── .gitignore                      # Ignore Python build and test artifacts (egg-info, dist, build, caches, virtual environments).
 ├── CODE_INDEX.md                   # Kiemma Testing Plugin Code Index
+├── LICENSE                         # Apache License 2.0, as in akasa and insetu (the user's decision, 12-04).
+├── NOTICE                          # NOTICE in the form akasa and insetu use.
 ├── README.md                       # kiemma's README (Claude, from the user's direction): what it does, the three [tool.kiemma] settings, inert without the section, JUnit XML fo...
 ├── docs/                           # Engineering standards, plugin contract, and ADRs for kiemma.
 │   ├── 00_index.md                 # Index of kiemma's documentation: the standards, the plugin contract and the ADRs.
@@ -16,6 +19,7 @@ kiemma/
 │   ├── __init__.py                 # Package root for kiemma 0.1.0.
 │   └── plugin.py                   # kiemma pytest11 plugin reading [tool.kiemma] env, paths, and timeout settings.
 │       └── def pytest_configure(config) # Applies [tool.kiemma] env, paths, and validated default timeout before collection.
+├── pyproject.toml                  # Package configuration for kiemma 0.1.0, the shared Callosemic pytest plugin.
 └── tests/                          # Behavioral tests and cwd-safe pytest wrapper for kiemma.
     ├── run_unit_tests.py           # Carry-over Item 8: thin pytest wrapper for kiemma matching akasa's wrapper.
     ├── test_plugin.py              # Behavioral pytester tests for kiemma 0.1 plugin (env, paths, timeout validation, precedence, and isolation guard).
